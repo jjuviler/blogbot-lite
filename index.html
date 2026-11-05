@@ -12,8 +12,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-html.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@200&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@200;400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300&display=swap" rel="stylesheet">
 
     <!-- JS includes -->
     <script src="frontend.js"></script>
@@ -40,98 +39,135 @@
 
 </head>
 <body>
-    <div id="bb5-banner" style="background-color: #fffbeb; border: 1px solid #fcd34d; border-radius: 14px; padding: 14px 20px; width: 1000px; margin: 12px 0 0 12px; font-size: 1rem; box-sizing: border-box; box-shadow: 0 4px 24px rgba(0,0,0,0.06);">
-        <strong>📢 Blogbot 5 is here.</strong> Blogbot 5 is now the team's standard upload and QA tool. It runs natively inside Google Docs and adds a full QA scan that checks your draft for style, AEO structure, links, alt text, legal flags, and more before you upload. <a href="https://workspace.google.com/marketplace/app/blogbot/638522139319" target="_blank" rel="noopener">Install Blogbot 5</a> and see the <a href="https://docs.google.com/document/d/1jl8_41jd8fufH2PL-yYH-7QQEvBVeqXwtqPlKqoyz7U/edit?usp=sharing" target="_blank" rel="noopener">instructions doc</a> to get started.<br>
-        <button onclick="dismissBb5Banner()" style="padding: 6px 14px; margin: 8px 0 0 0; font-size: 0.85rem;">Don't show again</button>
+<div id="new-look-banner">
+    <div class="banner-inner">
+        <p><strong>Blogbot 4 has a new look!</strong> Everything works the same.</p>
+        <button type="button" class="btn btn-ghost" id="dismissNewLook">Don't show again</button>
     </div>
-    <script>
-      if (localStorage.getItem('bb5BannerDismissed') === 'true') {
-        document.getElementById('bb5-banner').style.display = 'none';
-      }
-      function dismissBb5Banner() {
-        localStorage.setItem('bb5BannerDismissed', 'true');
-        document.getElementById('bb5-banner').style.display = 'none';
-      }
-    </script>
-<div class="main-content">
-        <div class="column">
-            <div class="container">
-                <h1>Blogbot <span id="versionNumber">V4</span></h1>
-                <form>
-                    <div>
-                        <input type="text" id="primaryKeyword" name="primaryKeyword" placeholder="primary keyword">
+</div>
+<script>
+    (function () {
+        var banner = document.getElementById('new-look-banner');
+        var expired = new Date() >= new Date(2026, 11, 4);
+        var dismissed = false;
+        try { dismissed = localStorage.getItem('newLookBannerDismissed') === 'true'; } catch (e) {}
+        if (expired || dismissed) banner.style.display = 'none';
+        document.getElementById('dismissNewLook').addEventListener('click', function () {
+            banner.style.display = 'none';
+            try { localStorage.setItem('newLookBannerDismissed', 'true'); } catch (e) {}
+        });
+    })();
+</script>
+<header class="topbar">
+    <div class="brand">
+        <img src="favicon.png" alt="">
+        <span class="brand-name">Blogbot</span>
+        <span id="versionNumber">V4</span>
+    </div>
+    <button type="button" class="topbar-link" id="uploadInstructionsButton">Full upload instructions</button>
+</header>
+
+<main class="layout">
+    <div class="tool">
+
+        <section class="step">
+            <div class="step-num">01</div>
+            <h2>Post details</h2>
+            <div class="step-body">
+                <input class="field" type="text" id="primaryKeyword" placeholder="Primary keyword" aria-label="Primary keyword">
+
+                <div>
+                    <label class="check"><input type="checkbox" id="add-toc"> Add table of contents</label>
+                    <div class="inline-row">
+                        <label class="check"><input type="checkbox" id="addEditorsNote"> Add editor's note</label>
+                        <div class="selects">
+                            <select id="monthSelect" disabled aria-label="Month">
+                                <option>January</option><option>February</option><option>March</option>
+                                <option>April</option><option>May</option><option>June</option>
+                                <option>July</option><option>August</option><option>September</option>
+                                <option>October</option><option>November</option><option>December</option>
+                            </select>
+                            <select id="yearSelect" disabled aria-label="Year">
+                                <option>2025</option><option>2024</option><option>2023</option><option>2022</option>
+                                <option>2021</option><option>2020</option><option>2019</option><option>2018</option>
+                                <option>2017</option><option>2016</option><option>2015</option><option>2014</option>
+                                <option>2013</option>
+                            </select>
+                        </div>
                     </div>
-                    <div id="checkboxes">
-                        <input type="checkbox" id="add-toc">
-                        <label for="add-toc">Add table of contents</label><br>
-                        <input type="checkbox" id="addEditorsNote">
-                        <label for="addEditorsNote">Add editor's note</label>
-                        <select id="monthSelect" disabled>
-                            <option>January</option><option>February</option><option>March</option>
-                            <option>April</option><option>May</option><option>June</option>
-                            <option>July</option><option>August</option><option>September</option>
-                            <option>October</option><option>November</option><option>December</option>
-                        </select>
-                        <select id="yearSelect" disabled>
-                            <option>2025</option><option>2024</option><option>2023</option><option>2022</option>
-                            <option>2021</option><option>2020</option><option>2019</option><option>2018</option>
-                            <option>2017</option><option>2016</option><option>2015</option><option>2014</option>
-                            <option>2013</option>
-                        </select>
+                </div>
+
+                <button type="button" class="disclosure" id="advanced-options-toggle">Advanced options <span class="arrow">▼</span></button>
+                <div id="advanced-options-content" style="display: none;">
+                    <label class="check"><input type="checkbox" checked> Add a "read more" tag
+                        <span class="tooltip"><span class="tooltip-dot" tabindex="0">i</span><span class="tooltiptext">Blogbot adds the "more" tag after the first paragraph in the body text.</span></span>
+                    </label>
+                    <label class="check"><input type="checkbox" checked> Set links to open in a new tab
+                        <span class="tooltip"><span class="tooltip-dot" tabindex="0">i</span><span class="tooltiptext">Blogbot makes all links in the body text (besides anchor links) to open in a new tab, and also adds the rel="noopener" attribute to these links.</span></span>
+                    </label>
+                    <label class="check"><input type="checkbox" checked> Convert straight quotes to smart quotes
+                        <span class="tooltip"><span class="tooltip-dot" tabindex="0">i</span><span class="tooltiptext">Blogbot converts straight quotes to smart ("curly") quotes.</span></span>
+                    </label>
+                    <label class="check"><input type="checkbox" checked> Format images
+                        <span class="tooltip"><span class="tooltip-dot" tabindex="0">i</span><span class="tooltiptext">Blogbot applies formatting to all images in the post body. Horizontal rectangular images are 650px wide. Square and vertically rectangular images are 450px wide. All images are centered.</span></span>
+                    </label>
+                    <label class="check"><input type="checkbox" checked> Format "Image Source" links
+                        <span class="tooltip"><span class="tooltip-dot" tabindex="0">i</span><span class="tooltiptext">Blogbot applies formatting to all "Image Source" links: centered, 12px, italicized, both words capitalized.</span></span>
+                    </label>
+                    <label class="check"><input type="checkbox" checked> Remove "IMG name:" or "Image name:" under images
+                        <span class="tooltip"><span class="tooltip-dot" tabindex="0">i</span><span class="tooltiptext">If there is an image name written underneath an image (starting with "IMG name:" or "Image name:", case-insensitive), Blogbot removes this line of text from the post body.</span></span>
+                    </label>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-ghost" id="selectAll">Select all</button>
+                        <button type="button" class="btn btn-ghost" id="deselectAll">Deselect all</button>
                     </div>
-                    <p id="advanced-options-toggle">Advanced options <span class="arrow">▼</span></p>
-                    <div id="advanced-options-content" style="display: none;">
-                        <form>
-                            <input type="checkbox" id="checkbox-1" name="checkbox-1" checked>
-                            <label for="checkbox-1">Add a "read more" tag </label>
-                            <span class="tooltip">ⓘ<span class="tooltiptext">Blogbot adds the "more" tag after the first paragraph in the body text.</span></span><br>
-                            <input type="checkbox" id="checkbox-2" name="checkbox-2" checked>
-                            <label for="checkbox-2">Set links to open in a new tab </label>
-                            <span class="tooltip">ⓘ<span class="tooltiptext">Blogbot makes all links in the body text (besides anchor links) to open in a new tab, and also adds the rel="noopener" attribute to these links.</span></span><br>
-                            <input type="checkbox" id="checkbox-3" name="checkbox-3" checked>
-                            <label for="checkbox-3">Convert straight quotes to smart quotes </label>
-                            <span class="tooltip">ⓘ<span class="tooltiptext">Blogbot converts straight quotes to smart ("curly") quotes.</span></span><br>
-                            <input type="checkbox" id="checkbox-4" name="checkbox-4" checked>
-                            <label for="checkbox-4">Format images </label>
-                            <span class="tooltip">ⓘ<span class="tooltiptext">Blogbot applies formatting to all images in the post body. Horizontal rectangular images are 650px wide. Square and vertically rectangular images are 450px wide. All images are centered.</span></span><br>
-                            <input type="checkbox" id="checkbox-5" name="checkbox-5" checked>
-                            <label for="checkbox-5">Format "Image Source" links </label>
-                            <span class="tooltip">ⓘ<span class="tooltiptext">Blogbot applies formatting to all "Image Source" links: centered, 12px, italicized, both words capitalized.</span></span><br>
-                            <input type="checkbox" id="checkbox-6" name="checkbox-6" checked>
-                            <label for="checkbox-6">Remove "IMG name:" or "Image name:" under images </label>
-                            <span class="tooltip">ⓘ<span class="tooltiptext">If there is an image name written underneath an image (starting with "IMG name:" or "Image name:", case-insensitive), Blogbot removes this line of text from the post body.</span></span><br>
-                            <button id="selectAll">Select All</button>
-                            <button id="deselectAll">Deselect All</button>
-                        </form>
-                    </div>
-                    <div id="table-links-warning" style="display:none; background-color:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:10px 14px; margin-bottom:10px; font-size:0.9rem;">
-                        ⚠️ <strong>Tables with links detected.</strong> HubSpot table modules do not support hyperlinks. Remove any links from your tables before uploading, or they will be lost.
-                    </div>
-                    <div id="drop-area">
-                        <p>Drag and drop your ZIP file here or <label for="fileElem" id="file-upload-label">browse</label> for a file.</p>
-                        <input type="file" id="fileElem" style="display:none;" accept=".zip">
-                    </div>
-                    <div class="copy-container">
-                        <button id="copyHtmlButton" onclick="copyHTML()">Copy HTML</button>
-                        <div id="copyPopup" class="hidden">HTML copied!</div>
-                    </div>
-                    <textarea id="fileContents" style="width:500px; height:200px;"></textarea>
-                </form>
+                </div>
             </div>
-        </div>
+        </section>
+
+        <section class="step">
+            <div class="step-num">02</div>
+            <h2>Upload your export</h2>
+            <div class="step-body">
+                <div class="warning" id="table-links-warning" style="display:none;">
+                    <span class="warning-mark">!</span>
+                    <div><strong style="font-weight:300; text-decoration: underline; text-underline-offset: 3px;">Tables with links detected.</strong> HubSpot table modules do not support hyperlinks. Remove any links from your tables before uploading, or they will be lost.</div>
+                </div>
+                <div id="drop-area">
+                    <div class="drop-icon">↑</div>
+                    <p>Drag and drop your ZIP file here or <label for="fileElem" id="file-upload-label">browse</label> for a file.</p>
+                    <small>Please add a primary keyword before dropping your ZIP file.</small>
+                    <input type="file" id="fileElem" style="display:none;" accept=".zip">
+                </div>
+            </div>
+        </section>
+
+        <section class="step">
+            <div class="step-num">03</div>
+            <h2>Copy your HTML</h2>
+            <div class="step-body">
+                <div class="copy-row">
+                    <button type="button" class="btn" id="copyHtmlButton" onclick="copyHTML()">Copy HTML</button>
+                    <span id="copyPopup" class="hidden">HTML copied!</span>
+                </div>
+                <textarea id="fileContents" aria-label="Cleaned HTML output" placeholder="Your cleaned HTML will appear here."></textarea>
+            </div>
+        </section>
     </div>
-    <div class="container" id="instructions">
-        <h1>Instructions</h1>
-        <button id="uploadInstructionsButton">Full Upload instructions</button>
-        <h3>In your Google Doc:</h3>
-        <ol>
+
+    <aside id="instructions">
+        <h2>Instructions</h2>
+
+        <div class="group-title">In your Google Doc</div>
+        <ol class="steps">
             <li>Below each image, insert the text “[alt]” followed by the image’s alt text.</li>
             <li>For each externally sourced image, add the URL of the image source to the Google Doc below the image alt text. Blogbot will convert this URL into an “Image Source” hyperlink.</li>
             <li>For any H2s in the post that you want to make featured snippets, add “[fs]” to the H2 text. Blogbot will detect which kind of snippet to use and convert this H2 and the contents below it to a featured snippet module.</li>
-            <li>Select File > Download > Web Page (.html, zipped). Once the zip file is downloaded, drag it to your desktop.</li>
+            <li>Select File &gt; Download &gt; Web Page (.html, zipped). Once the zip file is downloaded, drag it to your desktop.</li>
         </ol>
-        <h3>In Blogbot:</h3>
-        <ol>
+
+        <div class="group-title">In Blogbot</div>
+        <ol class="steps">
             <li>Write the primary keyword (not the focus keyword) of the post in the text box labeled primary keyword.</li>
             <li>(Updates only) If the post does not already include an editor’s note at the end of the post, check the Add editor’s note box and select the month and year when the post was first published.</li>
             <li>Drag the downloaded zip file into Blogbot where indicated. If the Potential issues window appears, fix these issues in your Google Doc.</li>
@@ -140,13 +176,18 @@
             <li>In Blogbot, click Copy HTML to copy the cleaned HTML code.</li>
             <li>In the blog post editor, select the text area (where it says Click to add text), then click Advanced (in the top right) &gt; Source code.</li>
             <li>Paste the copied HTML code into the source code window (if there is already code in the window, replace it with the new code), then click Save changes at the bottom of the source code editor. You should see the blog post editor populate with your post content and images.</li>
-        </ol>   
+        </ol>
+    </aside>
+</main>
+
+<div id="issueBox" role="dialog" aria-labelledby="issuesTitle">
+    <div class="issues-head">
+        <h2 id="issuesTitle">Potential issues</h2>
+        <button type="button" id="closeButton" aria-label="Close">✕</button>
     </div>
-    <div id="issueBox">
-        <div id="closeButton">X</div>
-        <h2>Potential issues:</h2>
-        <p id="issueText"></p>
-    </div>
+    <div id="issueText"></div>
+</div>
+
 
 </body>
 </html>
