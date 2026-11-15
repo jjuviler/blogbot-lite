@@ -1,8 +1,9 @@
 // process_html.js
 
-function processHTMLCode(htmlString, imgDetails) {
+async function processHTMLCode(htmlString, imgDetails) {
 	htmlString = updateImageSources(htmlString, imgDetails); // first, update image srcs to match their new URLs
     htmlString = cleanHTML(htmlString, imgDetails);			 // format the HTML for COS
+    htmlString = await resolveYouTubeEmbeds(htmlString);     // fetch oEmbed titles and build YouTube HubL modules
     checkTablesForLinks(htmlString);                         // warn if any tables contain hyperlinks
     checkHTML(htmlString);									 // check for style/formatting issues that need attention
     printCleanedHTML(htmlString);
@@ -90,6 +91,9 @@ function cleanHTML(htmlString, imgDetails) {
 
     // ===== convert tables to HubL modules =====
     htmlString = convertTablesToHubLModules(htmlString);
+
+    // ===== detect YouTube URLs and insert placeholders =====
+    htmlString = convertYouTubeLinksToModules(htmlString);
 
     return htmlString;
 }
