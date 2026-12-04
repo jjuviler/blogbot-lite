@@ -234,72 +234,25 @@ function cleanCellHtml(html) {
 
 function renderHubLTableModule(model) {
   var uid = crypto.randomUUID();
-  var out =
-    '{% module "table-' + uid + '"\n' +
-    '  unique_in_loop=True,\n' +
-    '  style={ "theme": "white" },\n' +
-    '  path="/_Web Team Assets/Component Modules/modules/table",\n' +
-    '  label="table-' + uid + '",\n';
+  var name = 'widget_table_' + uid;
 
-  if (model.tableName && model.tableName.trim()) {
-    out += '  tableName="' +
-      model.tableName.replace(/\\/g, "\\\\").replace(/"/g, '\\"') +
-      '",\n';
-  }
+  var columnsJson = JSON.stringify(model.columns)
+    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
-  out +=
-    '  columns=' + renderHubLValue(model.columns, 1) + ',\n' +
-    '  rows=' + renderHubLValue(model.rows, 1) + '\n' +
-    '%}';
+  var rowsJson = JSON.stringify(model.rows)
+    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
-  return out;
-}
+  var tableNameAttr = (model.tableName && model.tableName.trim())
+    ? '{% module_attribute "tableName" is_json="true" %}{% raw %}' + JSON.stringify(model.tableName) + '{% endraw %}{% end_module_attribute %}'
+    : '';
 
-function renderHubLValue(value, indentLevel) {
-  indentLevel = indentLevel || 0;
-
-  var indent = "  ".repeat(indentLevel);
-  var nextIndent = "  ".repeat(indentLevel + 1);
-
-  if (Array.isArray(value)) {
-    if (!value.length) return "[]";
-
-    return "[\n" +
-      value.map(function (v) {
-        return nextIndent + renderHubLValue(v, indentLevel + 1);
-      }).join(",\n") +
-      "\n" + indent + "]";
-  }
-
-  if (value && typeof value === "object") {
-    var entries = Object.entries(value);
-
-    if (!entries.length) return "{}";
-
-    return "{\n" +
-      entries.map(function (entry) {
-        var key = entry[0];
-        var val = entry[1];
-        return nextIndent + key + ": " +
-          renderHubLValue(val, indentLevel + 1);
-      }).join(",\n") +
-      "\n" + indent + "}";
-  }
-
-  if (typeof value === "string") {
-    var escaped = value
-      .replace(/\\/g, "\\\\")
-      .replace(/"/g, '\\"');
-    return '"' + escaped + '"';
-  }
-
-  if (typeof value === "boolean") {
-    return value ? "true" : "false";
-  }
-
-  if (value === null || value === undefined) {
-    return "null";
-  }
-
-  return String(value);
+  return '{% module_block module "' + name + '" %}' +
+    '{% module_attribute "path" is_json="true" %}{% raw %}"/_Web Team Assets/Component Modules/modules/table"{% endraw %}{% end_module_attribute %}' +
+    '{% module_attribute "label" is_json="true" %}{% raw %}"' + name + '"{% endraw %}{% end_module_attribute %}' +
+    '{% module_attribute "unique_in_loop" is_json="true" %}{% raw %}true{% endraw %}{% end_module_attribute %}' +
+    '{% module_attribute "style" is_json="true" %}{% raw %}{"theme":"white"}{% endraw %}{% end_module_attribute %}' +
+    tableNameAttr +
+    '{% module_attribute "columns" is_json="true" %}{% raw %}' + columnsJson + '{% endraw %}{% end_module_attribute %}' +
+    '{% module_attribute "rows" is_json="true" %}{% raw %}' + rowsJson + '{% endraw %}{% end_module_attribute %}' +
+    '{% end_module_block %}';
 }
