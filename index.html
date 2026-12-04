@@ -186,5 +186,18 @@
 </div>
 
 
+<div id="last-updated-bar" style="position:fixed;bottom:8px;left:10px;font-size:11px;color:#999;pointer-events:none;"></div>
+<script>
+  fetch('https://api.github.com/repos/jjuviler/blogbot-4/commits?per_page=1')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var date = data && data[0] && data[0].commit && data[0].commit.author && data[0].commit.author.date;
+      if (!date) return;
+      var d = new Date(date);
+      var str = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      document.getElementById('last-updated-bar').textContent = 'Last updated: ' + str;
+    })
+    .catch(function() {});
+</script>
 </body>
 </html>
