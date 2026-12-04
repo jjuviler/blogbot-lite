@@ -4,16 +4,8 @@ async function processHTMLCode(htmlString, imgDetails) {
 	htmlString = updateImageSources(htmlString, imgDetails); // first, update image srcs to match their new URLs
     htmlString = cleanHTML(htmlString, imgDetails);			 // format the HTML for COS
     htmlString = await resolveYouTubeEmbeds(htmlString);     // fetch oEmbed titles and build YouTube HubL modules
-    checkTablesForLinks(htmlString);                         // warn if any tables contain hyperlinks
     checkHTML(htmlString);									 // check for style/formatting issues that need attention
     printCleanedHTML(htmlString);
-}
-
-function checkTablesForLinks(htmlString) {
-    const doc = new DOMParser().parseFromString(htmlString, 'text/html');
-    const hasLinks = Array.from(doc.querySelectorAll('table')).some(t => t.querySelector('a'));
-    const warning = document.getElementById('table-links-warning');
-    if (warning) warning.style.display = hasLinks ? '' : 'none';
 }
 
 function printCleanedHTML (htmlString) {
@@ -64,13 +56,13 @@ function cleanHTML(htmlString, imgDetails) {
     htmlString = addAltText(htmlString);                // move alt text written under an image to the image's alt attribute
     if ($("#checkbox-5").is(":checked")) { htmlString = formatImageSource(htmlString); }    // format the image source link below an image
 
-    // ===== featured snippets =====
-    htmlString = createFeaturedSnippets(htmlString);    // make featured snippets
-
     // ===== implement style/content best practices ====
     if ($("#checkbox-3").is(":checked")) { htmlString = convertToSmartQuotes(htmlString); } // convert straight quotes to smart quotes unless the straight quotes are in a snippet or CTA
+
+    // ===== featured snippets =====
+    htmlString = createFeaturedSnippets(htmlString);    // make featured snippets
+    htmlString = createFaqAccordion(htmlString);        // make FAQ accordion module
     htmlString = convertHeadingLists(htmlString);                                           // if headings are in a formatted list in the doc, take them out of that formatting
-    // if ($("#checkbox-1").is(":checked")) { htmlString = addReadMoreTag(htmlString); }       // add a read more tag after the first paragraph that does not contain an img tag (disabled)
 
 
     // ===== additional cleanup =====
@@ -544,35 +536,6 @@ function openLinksInNewTab(htmlString) {
   const pattern = /<a\s+(?:[^>]*?\s+)?href="((?:https?:\/\/)[^"]+)"/gi;
   const replacement = '<a href="$1" rel="noopener" target="_blank"';
   return htmlString.replace(pattern, replacement);
-}
-
-function addReadMoreTag(htmlString) {
-  // Check if "<!--more-->" is already present. if so, return original string
-  if (htmlString.includes("<!--more-->")) { return htmlString; }
-
-  // Create a DOM parser
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(htmlString, 'text/html');
-
-  // Get all paragraph elements
-  const paragraphs = doc.querySelectorAll('p');
-
-  // Find the first paragraph that does not contain an img element and isn't empty
-  let targetParagraph = null;
-  paragraphs.forEach(paragraph => {
-    if (!paragraph.querySelector('img') && paragraph.textContent.trim() !== '' && !targetParagraph) {
-      targetParagraph = paragraph;
-    }
-  });
-
-  // If a suitable paragraph is found, add the read more tag after it
-  if (targetParagraph) {
-    const readMoreTag = doc.createComment('more');
-    targetParagraph.parentNode.insertBefore(readMoreTag, targetParagraph.nextSibling);
-  }
-
-  // Return the modified HTML string
-  return doc.body.innerHTML;
 }
 
 function addAltText(htmlString) {
