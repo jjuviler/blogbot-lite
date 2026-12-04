@@ -194,8 +194,9 @@
       var date = data && data[0] && data[0].commit && data[0].commit.author && data[0].commit.author.date;
       if (!date) return;
       var d = new Date(date);
-      var str = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      document.getElementById('last-updated-bar').textContent = 'Last updated: ' + str;
+      var date = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      var time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      document.getElementById('last-updated-bar').textContent = 'Last updated: ' + date + ', ' + time;
     })
     .catch(function() {});
 </script>
