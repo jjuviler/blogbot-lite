@@ -75,9 +75,6 @@ function cleanHTML(htmlString, imgDetails) {
     htmlString = putEmInAnchors(htmlString);            // place any em tags directly outside of an anchor tag inside the anchor tag
     htmlString = removeEmptyDivs(htmlString);           // remove empty <div> tags
 
-    // ===== add editor's note =====
-    if ($('#addEditorsNote').is(':checked')) { htmlString = addEditorsNote(htmlString); }   // add editor's note to the bottom of the post
-
     // ===== table of contents =====
     if ($('#add-toc').is(':checked')) { htmlString = tableOfContents(htmlString); }
 
@@ -591,40 +588,6 @@ function addAltText(htmlString) {
     return paragraphs.join('</p>');
 }
 
-function addEditorsNote(htmlString) {
-  const month = $('#monthSelect').val();
-  const year = $('#yearSelect').val();
-
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(htmlString, "text/html");
-
-  // Find and remove any paragraphs that contain "Editor's note"
-  const paragraphs = Array.from(doc.querySelectorAll("p"));
-  paragraphs.forEach(p => {
-    if (p.textContent.includes("Editor's note:")) {
-      p.remove();
-    }
-  });
-
-  // Find the last paragraph not containing "{{cta"
-  const lastValidParagraph = paragraphs.reverse().find(p => !p.textContent.includes("{{cta"));
-
-  // Create the new paragraph
-  const newParagraph = doc.createElement("p");
-  const em = doc.createElement("em");
-  em.textContent = `Editor's note: This post was originally published in ${month} ${year} and has been updated for comprehensiveness.`;
-  newParagraph.appendChild(em);
-
-  // Insert the new paragraph if a suitable location is found
-  if (lastValidParagraph) {
-    lastValidParagraph.insertAdjacentElement('afterend', newParagraph);
-  } else if (doc.body) {
-    doc.body.appendChild(newParagraph); // Append at the end if no suitable paragraph is found
-  }
-
-  // Return the modified HTML string
-  return doc.body.innerHTML;
-}
 
 function convertHeadingLists(htmlString) {
     // Create a temporary element to parse the HTML string

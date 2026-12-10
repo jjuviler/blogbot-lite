@@ -1,13 +1,6 @@
 // frontend.js
 
 $(document).ready(function() {
-	// enables/disables month/year selection for editor's note
-    $('#addEditorsNote').change(function() {
-        var isEnabled = $(this).is(':checked');
-        $('#monthSelect').prop('disabled', !isEnabled);
-        $('#yearSelect').prop('disabled', !isEnabled);
-    });
-
     // Initially disable the drop area
     $('#drop-area').css('opacity', '0.3').find('input, label').prop('disabled', true);
 
