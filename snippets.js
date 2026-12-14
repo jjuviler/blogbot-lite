@@ -137,7 +137,9 @@ function createFaqAccordion(htmlString) {
     });
   }).join(',').replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
-  const hubl = '{% module_block module "widget_faq_example" %}' +
+  const faqUid = crypto.randomUUID();
+  const faqName = 'widget_faq_' + faqUid;
+  const hubl = '{% module_block module "' + faqName + '" %}' +
     '{% module_attribute "path" is_json="true" %}{% raw %}"/_Web Team Assets/Component Modules/modules/accordion"{% endraw %}{% end_module_attribute %}' +
     '{% module_attribute "label" is_json="true" %}{% raw %}"(CSOL) Accordion"{% endraw %}{% end_module_attribute %}' +
     '{% module_attribute "schema_version" is_json="true" %}{% raw %}2{% endraw %}{% end_module_attribute %}' +
