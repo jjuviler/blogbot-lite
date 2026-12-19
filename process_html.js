@@ -43,6 +43,8 @@ function cleanHTML(htmlString, imgDetails) {
     // ===== implement SEO best practices =====
     htmlString = cleanAnchorHrefs(htmlString);          // remove query strings from URLs
     htmlString = sanitizeAnchorHrefs(htmlString);       // strip accidental target= artifacts from URLs
+    htmlString = decodeAnchorHrefs(htmlString);         // normalize percent-encoded = and & in query strings
+    htmlString = stripLinkParams(htmlString);           // strip tracking and junk query params from links
     htmlString = replaceEntities(htmlString);           // replace all HTML entities (other than those for <, >, and &) with characters
     if ($("#checkbox-2").is(":checked")) { htmlString = openLinksInNewTab(htmlString); }    // set all non-anchor links to open in a new tab (and add a rel=noopener attribute)
 
@@ -859,7 +861,7 @@ function checkQueryStrings(htmlString) {
     let match;
     while ((match = regex.exec(htmlString)) !== null) {
         const url = match[1];
-        if (!url.includes("youtube.com")) {
+        if (!url.includes("youtube.com") && !url.includes("youtu.be")) {
             return true; // Found a non-YouTube link with a query string
         }
     }
@@ -939,6 +941,129 @@ function putEmInAnchors(htmlString) {
 }
 
 
+// =====================================================================
+// ===== QUERY-PARAMETER STRIPPING =====================================
+// =====================================================================
 
+var STRIP_PARAMS_CONFIG = (function() {
+  var GLOBAL_EXACT = [
+    '__hstc','__hssc','__hsfp','_hsenc','_hsmi','hsctatracking',
+    '_gac','gclid','gclsrc','gbraid','gad_source','gad_campaignid','srsltid','_ga','_gl',
+    'igshid','igsh','ref_src','ref_url','lipi','trkinfo',
+    'guccounter','guce_referrer','guce_referrer_sig',
+    'hl','lang',
+    'spc-source','revisionpreview','ean','selected','slop','forcenosplash',
+    'embedded','distnum','pebp','perid','ads','advertiser',
+    'irgwc','clickid','irpid','iradid','iradtype','irclickid','irmptype','mp_value1'
+  ];
+
+  var GLOBAL_PREFIXES = ['hubs_','hsa_','utm_'];
+
+  var DOMAIN_EXACT = [
+    {
+      hosts: [/amazon\./],
+      params: ['qid','crid','sprefix','_encoding','sr','keywords','s','ie','ref_',
+               'hvadid','hvdev','hvlocphy','hvnetw','hvpos','hvqmt','hvrand',
+               'hvtargid','hvpone','hvptwo','hvdvcmdl','hvlocint']
+    },
+    {
+      hosts: [/amazon\./],
+      params: ['tag','linkcode'],
+      condition: function(slug) { return !slug.includes('affiliate'); }
+    },
+    { hosts: [/imdb\.com$/],   params: ['ref_'] },
+    { hosts: [/linkedin\.com$/], params: ['linkid'] },
+    {
+      hosts: [/google\.com$/, /googleadservices\.com$/, /\.google\./],
+      params: ['ved','ei','oq','aqs','biw','bih','usg','sa','ust','sourceid','rlz','uact','ie']
+    },
+    { hosts: [/linkedin\.com$/],              params: ['trk'] },
+    { hosts: [/tiktok\.com$/],                params: ['refer'] },
+    { hosts: [/youtube\.com$/, /youtu\.be$/], params: ['feature'] },
+    { hosts: [/x\.com$/, /twitter\.com$/],    params: ['s'] },
+    { hosts: [/bluevine\.com$/, /bestreviews\.com$/, /pinterest\.com$/], params: ['mt'] },
+    { hosts: [/docs\.google\.com$/, /drive\.google\.com$/], params: ['usp'] },
+    { hosts: [/forbes\.com$/],  params: ['sh'] },
+    { hosts: [/baidu\.com$/],   params: ['ie'] },
+    { hosts: [/spirohq\.com$/], params: ['campaign'] },
+    {
+      hosts: [/hubspot\.com$/, /lucidpress\.com$/, /spirohq\.com$/, /tiktok\.com$/,
+              /theawl\.com$/, /kulbych\.medium\.com$/, /tumblr\.com$/, /microsoft\.com$/,
+              /oracle\.com$/, /support\.google\.com$/],
+      params: ['source']
+    },
+    {
+      hosts: [/facebook\.com$/, /business\.instagram\.com$/, /kickstarter\.com$/,
+              /themeforest\.net$/, /codecanyon\.net$/, /artisanthemes\.io$/],
+      params: ['ref']
+    }
+  ];
+
+  var KEEP_ALWAYS = ['v','id','t','theme','q','ads-budget','cpc','conversion-rate',
+                     'average-price','ltc'];
+
+  return {
+    globalExact:   GLOBAL_EXACT,
+    globalPrefixes: GLOBAL_PREFIXES,
+    domainExact:   DOMAIN_EXACT,
+    keepAlways:    KEEP_ALWAYS,
+    keepCanvaModePreview: true
+  };
+})();
+
+function decodeAnchorHrefs(htmlString) {
+  return htmlString.replace(/<a\s+([^>]*href=["'])([^"']*)(["'][^>]*>)/gi, function(match, pre, href, suf) {
+    var qIdx = href.indexOf('?');
+    if (qIdx === -1) return match;
+    var base  = href.slice(0, qIdx + 1);
+    var query = href.slice(qIdx + 1).replace(/%3D/gi, '=').replace(/%26/gi, '&');
+    return '<a ' + pre + base + query + suf;
+  });
+}
+
+function stripLinkParams(htmlString) {
+  var cfg = STRIP_PARAMS_CONFIG;
+  var doc = new DOMParser().parseFromString(htmlString, 'text/html');
+
+  doc.querySelectorAll('a[href]').forEach(function(a) {
+    var raw = a.getAttribute('href') || '';
+    if (!raw || raw.startsWith('#') || raw.startsWith('mailto:')) return;
+
+    var url;
+    try { url = new URL(raw); } catch(e) { return; }
+
+    var host     = url.hostname.toLowerCase();
+    var params   = url.searchParams;
+    var toDelete = [];
+
+    params.forEach(function(val, key) {
+      if (cfg.keepAlways.indexOf(key) !== -1) return;
+      if (cfg.keepCanvaModePreview && /canva\.com/.test(host) && key === 'mode' && val === 'preview') return;
+      if (val === '') return;
+
+      if (cfg.globalExact.indexOf(key) !== -1) { toDelete.push(key); return; }
+
+      for (var pi = 0; pi < cfg.globalPrefixes.length; pi++) {
+        if (key.startsWith(cfg.globalPrefixes[pi])) { toDelete.push(key); return; }
+      }
+
+      for (var di = 0; di < cfg.domainExact.length; di++) {
+        var rule = cfg.domainExact[di];
+        var hostMatch = rule.hosts.some(function(re) { return re.test(host); });
+        if (!hostMatch) continue;
+        if (rule.params.indexOf(key) === -1) continue;
+        if (rule.condition && !rule.condition('')) continue;
+        toDelete.push(key);
+        return;
+      }
+    });
+
+    if (toDelete.length === 0) return;
+    toDelete.forEach(function(k) { params.delete(k); });
+    a.setAttribute('href', url.toString());
+  });
+
+  return doc.body.innerHTML;
+}
 
 
