@@ -1039,7 +1039,6 @@ function stripLinkParams(htmlString) {
     params.forEach(function(val, key) {
       if (cfg.keepAlways.indexOf(key) !== -1) return;
       if (cfg.keepCanvaModePreview && /canva\.com/.test(host) && key === 'mode' && val === 'preview') return;
-      if (val === '') return;
 
       if (cfg.globalExact.indexOf(key) !== -1) { toDelete.push(key); return; }
 
