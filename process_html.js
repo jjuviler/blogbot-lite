@@ -996,17 +996,42 @@ var STRIP_PARAMS_CONFIG = (function() {
       hosts: [/facebook\.com$/, /business\.instagram\.com$/, /kickstarter\.com$/,
               /themeforest\.net$/, /codecanyon\.net$/, /artisanthemes\.io$/],
       params: ['ref']
-    }
+    },
+    // LinkedIn
+    { hosts: [/linkedin\.com$/],                        params: ['originalSubdomain','rcm'] },
+    // Amazon additions
+    { hosts: [/amazon\./],                              params: ['dib','dib_tag','creativeASIN','adgrpid'] },
+    // TikTok additions
+    { hosts: [/tiktok\.com$/],                          params: ['is_from_webapp','sender_device','web_id','u_code','preview_pb'] },
+    // Apple
+    { hosts: [/apple\.com$/],                           params: ['ls','ign-mpt','afid'] },
+    // Facebook additions
+    { hosts: [/facebook\.com$/],                        params: ['helpref','__tn__'] },
+    // YouTube additions
+    { hosts: [/youtube\.com$/, /youtu\.be$/],           params: ['si','pp','ab_channel'] },
+    // Instagram
+    { hosts: [/instagram\.com$/],                       params: ['taken-by','helpref'] },
+    // Etsy
+    { hosts: [/etsy\.com$/],                            params: ['ref','organic_search_click'] },
+    // Spotify
+    { hosts: [/spotify\.com$/],                         params: ['si','dlsi'] }
+  ];
+
+  var DOMAIN_PREFIXES = [
+    { hosts: [/hubspot\.com$/], prefixes: ['cq_','_conv_'] },
+    { hosts: [/amazon\./],      prefixes: ['pd_rd_'] },
+    { hosts: [/etsy\.com$/],    prefixes: ['ga_'] }
   ];
 
   var KEEP_ALWAYS = ['v','id','t','theme','q','ads-budget','cpc','conversion-rate',
                      'average-price','ltc'];
 
   return {
-    globalExact:   GLOBAL_EXACT,
+    globalExact:    GLOBAL_EXACT,
     globalPrefixes: GLOBAL_PREFIXES,
-    domainExact:   DOMAIN_EXACT,
-    keepAlways:    KEEP_ALWAYS,
+    domainExact:    DOMAIN_EXACT,
+    domainPrefixes: DOMAIN_PREFIXES,
+    keepAlways:     KEEP_ALWAYS,
     keepCanvaModePreview: true
   };
 })();
@@ -1044,6 +1069,14 @@ function stripLinkParams(htmlString) {
 
       for (var pi = 0; pi < cfg.globalPrefixes.length; pi++) {
         if (key.startsWith(cfg.globalPrefixes[pi])) { toDelete.push(key); return; }
+      }
+
+      for (var dpi = 0; dpi < cfg.domainPrefixes.length; dpi++) {
+        var dpRule = cfg.domainPrefixes[dpi];
+        if (!dpRule.hosts.some(function(re) { return re.test(host); })) continue;
+        for (var dppi = 0; dppi < dpRule.prefixes.length; dppi++) {
+          if (key.startsWith(dpRule.prefixes[dppi])) { toDelete.push(key); return; }
+        }
       }
 
       for (var di = 0; di < cfg.domainExact.length; di++) {
