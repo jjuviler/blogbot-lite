@@ -957,7 +957,7 @@ var STRIP_PARAMS_CONFIG = (function() {
     'irgwc','clickid','irpid','iradid','iradtype','irclickid','irmptype','mp_value1'
   ];
 
-  var GLOBAL_PREFIXES = ['hubs_','hsa_','utm_'];
+  var GLOBAL_PREFIXES = ['hubs_','_hubs_','Hubs_','Hubs-','hsa_','utm_'];
 
   var DOMAIN_EXACT = [
     {
