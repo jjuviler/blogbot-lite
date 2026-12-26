@@ -52,6 +52,7 @@ function cleanHTML(htmlString, imgDetails) {
     htmlString = cleanImgTags(htmlString);              // remove attributes from image tags except alt and src
     if ($("#checkbox-4").is(":checked")) { htmlString = formatImages(htmlString, imgDetails); } // set all images to 650px wide and centered
     htmlString = isolateImgs(htmlString);               // put each image in its own p element
+    htmlString = hoistImgsFromLists(htmlString);        // pull images out of ul/ol when isolateImgs left a <p> inside a list
     htmlString = fixExtraImageText(htmlString);         // remove any extra text content that comes after an <img> element (that is nested inside a <p> element) and moves it to after the <p> element, in its own p element. It also excludes any tags from this moved text
     if ($("#checkbox-6").is(":checked")) { htmlString = htmlString = removeImgName(htmlString); }   // remove instances of paragraphs that only contain "img name" or "image name"
     // ^ examine this
@@ -455,6 +456,44 @@ function isolateImgs(htmlString) {
     });
 
     // Phase 7: Return the modified htmlString
+    return htmlString;
+}
+
+function hoistImgsFromLists(htmlString) {
+    const parser = new DOMParser();
+    const doc    = parser.parseFromString(htmlString, 'text/html');
+
+    Array.from(doc.querySelectorAll('ul, ol')).forEach(list => {
+        const children = Array.from(list.children);
+        if (!children.some(c => c.tagName === 'P')) return;
+
+        const listTag       = list.tagName.toLowerCase();
+        const originalStart = parseInt(list.getAttribute('start') || '1', 10);
+        let itemCount = 0;
+        let replacement = '';
+        let currentLis = [];
+
+        children.forEach(child => {
+            if (child.tagName === 'LI') {
+                currentLis.push(child.outerHTML);
+            } else {
+                if (currentLis.length) {
+                    const startAttr = listTag === 'ol' ? ` start="${originalStart + itemCount}"` : '';
+                    replacement += `<${listTag}${startAttr}>${currentLis.join('')}</${listTag}>`;
+                    itemCount += currentLis.length;
+                    currentLis = [];
+                }
+                replacement += child.outerHTML;
+            }
+        });
+        if (currentLis.length) {
+            const startAttr = listTag === 'ol' ? ` start="${originalStart + itemCount}"` : '';
+            replacement += `<${listTag}${startAttr}>${currentLis.join('')}</${listTag}>`;
+        }
+
+        htmlString = htmlString.replace(list.outerHTML, replacement);
+    });
+
     return htmlString;
 }
 
