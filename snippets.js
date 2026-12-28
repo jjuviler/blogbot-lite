@@ -68,14 +68,18 @@ function createFsParagraphCode(items) {
 
 // creates list featured snippet code
 function createFsListCode(items) {
-  var uid = crypto.randomUUID();
-  var itemsStr = '';
-  for (let i = 1; i < items.length; i++) {
-    itemsStr += '"' + items[i] + '"';
-    if (i != items.length - 1) { itemsStr += ', '; }
-  }
-
-  return '{% module "featured_snippet-' + uid + '" path="/_Web Team Assets/Component Modules/modules/featuredSnippet", label="featured_snippet-' + uid + '", listItems=[ ' + itemsStr + ' ], content_type="ordered_list", header="' + items[0] + '", style={ "theme": "white", "paddingTop": "xs", "paddingBottom": "xs" } %}';
+  var uid          = crypto.randomUUID();
+  var name         = 'featured_snippet-' + uid;
+  var listItemsJson = JSON.stringify(items.slice(1)).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+  var headerJson   = JSON.stringify(items[0]).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+  return '{% module_block module "' + name + '" %}' +
+    '{% module_attribute "path" is_json="true" %}{% raw %}"/_Web Team Assets/Component Modules/modules/featuredSnippet"{% endraw %}{% end_module_attribute %}' +
+    '{% module_attribute "label" is_json="true" %}{% raw %}"' + name + '"{% endraw %}{% end_module_attribute %}' +
+    '{% module_attribute "content_type" is_json="true" %}{% raw %}"ordered_list"{% endraw %}{% end_module_attribute %}' +
+    '{% module_attribute "listItems" is_json="true" %}{% raw %}' + listItemsJson + '{% endraw %}{% end_module_attribute %}' +
+    '{% module_attribute "header" is_json="true" %}{% raw %}' + headerJson + '{% endraw %}{% end_module_attribute %}' +
+    '{% module_attribute "style" is_json="true" %}{% raw %}{"theme":"white","paddingTop":"xs","paddingBottom":"xs"}{% endraw %}{% end_module_attribute %}' +
+    '{% end_module_block %}';
 }
 
 // creates FAQ accordion module
