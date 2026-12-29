@@ -993,7 +993,9 @@ var STRIP_PARAMS_CONFIG = (function() {
     'hl','lang',
     'spc-source','revisionpreview','ean','selected','slop','forcenosplash',
     'embedded','distnum','pebp','perid','ads','advertiser',
-    'irgwc','clickid','irpid','iradid','iradtype','irclickid','irmptype','mp_value1'
+    'irgwc','clickid','irpid','iradid','iradtype','irclickid','irmptype','mp_value1',
+    // HubSpot signed-URL / Adobe tracking
+    'hs-expires','hs-signature','ecid'
   ];
 
   var GLOBAL_PREFIXES = ['hubs_','_hubs_','Hubs_','Hubs-','hsa_','utm_'];
