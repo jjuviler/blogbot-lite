@@ -1055,7 +1055,13 @@ var STRIP_PARAMS_CONFIG = (function() {
     // Etsy
     { hosts: [/etsy\.com$/],                            params: ['ref','organic_search_click'] },
     // Spotify
-    { hosts: [/spotify\.com$/],                         params: ['si','dlsi'] }
+    { hosts: [/spotify\.com$/],                         params: ['si','dlsi'] },
+    // www.hubspot.com navigation/filter params
+    { hosts: [/^www\.hubspot\.com$/],                   params: ['products','term','category','topic','subTopic','drilldown','yt_video'] },
+    // academy.hubspot.com
+    { hosts: [/^academy\.hubspot\.com$/],               params: ['param1','library'] },
+    // blog.hubspot.com
+    { hosts: [/^blog\.hubspot\.com$/],                  params: ['hs_preview'] }
   ];
 
   var DOMAIN_PREFIXES = [
